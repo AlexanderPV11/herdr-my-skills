@@ -1,6 +1,8 @@
 """Lists Claude Code skills on this computer as JSON: python scan.py <current folder>"""
+import hashlib
 import json
 import os
+import re
 import sys
 
 SKIP = {"node_modules", ".git", "dist", "build", ".next", "__pycache__", ".venv", "venv", "AppData"}
@@ -54,6 +56,72 @@ def projects_below(root):
         dirs[:] = [] if deep else [d for d in dirs if d not in SKIP and not d.startswith(".")]
 
 
+STOP = set("this that with from para como cuando usar use when the and que los las una uno por con del sus del not any all are you your what into only also más mas está esta este tipo user claude code skill skills".split())
+
+
+def words(text):
+    return {w for w in re.findall(r"[a-záéíóúñü0-9]+", text.lower()) if len(w) > 3 and w not in STOP}
+
+
+def check(found):
+    """Adds `issues` to each skill: problems in its own header, and clashes with other skills."""
+    for s in found:
+        s["issues"] = []
+        s["_words"] = words(s["_full"])
+    live = [s for s in found if s["group"] != "catalog"]
+
+    def add(s, level, text):
+        s["issues"].append({"level": level, "text": text})
+
+    for s in live:
+        folder = os.path.basename(s["dir"])
+        if not s["_meta"]:
+            add(s, "warn", "Sin cabecera (---) en SKILL.md: Claude no sabrá cuándo usarla")
+            continue
+        if not s["_hasname"]:
+            add(s, "warn", "La cabecera no tiene name")
+        elif s["name"] != folder:
+            add(s, "warn", f"name «{s['name']}» no coincide con su carpeta «{folder}»")
+        n = len(s["_full"])
+        if n == 0:
+            add(s, "warn", "Sin descripción: Claude no la activará sola")
+        elif n < 40:
+            add(s, "warn", f"Descripción muy corta ({n} caracteres): dice poco de cuándo usarla")
+        elif n > 1024:
+            add(s, "warn", f"Descripción demasiado larga ({n} caracteres; el máximo es 1024)")
+
+    # Same name in several places.
+    by_name = {}
+    for s in live:
+        by_name.setdefault(s["name"].lower(), []).append(s)
+    for group in by_name.values():
+        if len(group) < 2:
+            continue
+        for s in group:
+            for o in group:
+                if o is s:
+                    continue
+                same = s["_hash"] == o["_hash"]
+                add(s, "info" if same else "warn",
+                    ("Copia idéntica en " if same else "Mismo nombre y distinto contenido en ") + o["dir"])
+
+    # Descriptions that overlap: two skills would compete to be chosen.
+    for i, a in enumerate(live):
+        for b in live[i + 1:]:
+            if a["name"].lower() == b["name"].lower() or len(a["_words"]) < 8 or len(b["_words"]) < 8:
+                continue
+            common = len(a["_words"] & b["_words"])
+            score = common / min(len(a["_words"]), len(b["_words"]))
+            if score >= 0.6:
+                pct = round(score * 100)
+                add(a, "warn", f"Descripción {pct}% parecida a «{b['name']}»")
+                add(b, "warn", f"Descripción {pct}% parecida a «{a['name']}»")
+
+    for s in found:
+        for k in ("_full", "_meta", "_hasname", "_hash", "_words"):
+            s.pop(k, None)
+
+
 def main():
     home = os.path.expanduser("~")
     cwd = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1] else home
@@ -70,10 +138,19 @@ def main():
             seen.add(key)
             meta = front_matter(file)
             folder = os.path.dirname(file)
+            try:
+                with open(file, "rb") as f:
+                    digest = hashlib.md5(f.read()).hexdigest()
+            except OSError:
+                digest = ""
             found.append({
                 "group": group,
                 "name": meta.get("name") or os.path.basename(folder),
                 "description": meta.get("description", "")[:700],
+                "_full": meta.get("description", ""),
+                "_meta": bool(meta),
+                "_hasname": bool(meta.get("name")),
+                "_hash": digest,
                 "dir": folder.replace("\\", "/"),
                 "file": file.replace("\\", "/"),
             })
@@ -102,6 +179,7 @@ def main():
                 add(skills, "project")
 
     found.sort(key=lambda s: (s["name"].lower(), s["dir"].lower()))
+    check(found)
     print(json.dumps({"home": home.replace("\\", "/"), "skills": found}))
 
 

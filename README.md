@@ -16,8 +16,16 @@ Mod para [Herdr](https://herdr.dev) que lista las **skills de Claude Code** que 
 - Cada fila muestra el nombre y el directorio (`~` es la carpeta de usuario).
 - Buscador por nombre, descripción o directorio; mira también los grupos plegados.
 - Panel de detalle: descripción, ruta completa y vista previa del `SKILL.md` (primeras 300 líneas).
-- Botones: **Abrir SKILL.md** (en una pestaña del visor `file-viewer`), **Abrir carpeta** (Explorador de Windows), **Copiar ruta** y **Copiar /nombre** (para pegarlo en Claude Code).
-- Teclas: `↑↓` mover, `Enter` abrir, `Esc` cerrar.
+- Botones: **Insertar /nombre** (lo escribe en el terminal que tenías enfocado, sin enviarlo), **Favorita**, **Abrir SKILL.md** (en una pestaña del visor `file-viewer`), **Abrir carpeta** (Explorador de Windows), **Copiar ruta** y **Copiar /nombre**.
+- **Favoritas** y **Recientes** (las 6 últimas insertadas) arriba de la lista. Se guardan en `mods/skills/usage.json` (local, no va al repo).
+- **Avisos** por skill (⚠ en la fila, detalle en el panel, y filtro «Con avisos» arriba):
+  - sin cabecera `---`, sin `name`, o `name` distinto al nombre de su carpeta;
+  - sin descripción, demasiado corta (< 40) o demasiado larga (> 1024 caracteres);
+  - mismo nombre en dos lugares con contenido distinto (si es idéntico solo se informa);
+  - descripciones ≥ 60 % parecidas entre dos skills, que competirían por activarse.
+- Teclas: `↑↓` mover, `Enter` insertar, `Ctrl+O` abrir SKILL.md, `Ctrl+D` favorita, `Esc` cerrar.
+
+> «Insertar» copia `/nombre` al portapapeles y lo pega en el terminal enfocado, así que reemplaza lo que tengas copiado.
 
 ## Requisitos
 
