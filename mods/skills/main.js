@@ -7,7 +7,7 @@ import { spaces, panes, focused, exec, run, shared, setShared, props, closeOverl
 const VIEWER = "file-viewer", OPEN = "file-viewer:open";
 const GROUPS = [["fav", "Favoritas"], ["recent", "Recientes"], ["project", "Proyecto"], ["personal", "Personales"], ["plugins", "Plugins instalados"], ["catalog", "Catálogo (no instaladas)"]];
 const PREVIEW_LINES = 300, RECENT = 6;
-const usageFile = () => `${appHome()}/mods/skills/usage.json`;
+const usageFile = () => `${appHome()}/data/skills.json`;
 const warns = (s) => (s.issues ?? []).filter(i => i.level === "warn");
 
 // The focused pane's folder, where the project skills are looked for first.

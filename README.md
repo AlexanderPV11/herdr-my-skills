@@ -17,7 +17,7 @@ Mod para [Herdr](https://herdr.dev) que lista las **skills de Claude Code** que 
 - Buscador por nombre, descripción o directorio; mira también los grupos plegados.
 - Panel de detalle: descripción, ruta completa y vista previa del `SKILL.md` (primeras 300 líneas).
 - Botones: **Insertar /nombre** (lo escribe en el terminal que tenías enfocado, sin enviarlo), **Favorita**, **Abrir SKILL.md** (en una pestaña del visor `file-viewer`), **Abrir carpeta** (Explorador de Windows), **Copiar ruta** y **Copiar /nombre**.
-- **Favoritas** y **Recientes** (las 6 últimas insertadas) arriba de la lista. Se guardan en `mods/skills/usage.json` (local, no va al repo).
+- **Favoritas** y **Recientes** (las 6 últimas insertadas) arriba de la lista. Se guardan en `~/.config/herdr-app/data/skills.json` (local, no va al repo).
 - **Avisos** por skill (⚠ en la fila, detalle en el panel, y filtro «Con avisos» arriba):
   - sin cabecera `---`, sin `name`, o `name` distinto al nombre de su carpeta;
   - sin descripción, demasiado corta (< 40) o demasiado larga (> 1024 caracteres);
