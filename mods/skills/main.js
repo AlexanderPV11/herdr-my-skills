@@ -155,6 +155,9 @@ export default class Skills extends View {
   // Types /name into the terminal that had focus: the text goes through the clipboard and a paste,
   // so nothing is sent until the person presses Enter.
   insert(cx) {
+    const now = Date.now();
+    if (now - (this.lastInsert ?? 0) < 300) return; // Enter can arrive from the input and the key handler
+    this.lastInsert = now;
     const skill = this.rows[this.sel];
     if (!skill) return;
     const used = this.usage.used[skill.file] ?? { n: 0 };
